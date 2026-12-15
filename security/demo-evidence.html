@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nana Herbiotics — Firebase Security Demonstration</title>
+<style>
+  :root{
+    --green:#14432a;--green2:#1d5c39;--deep:#0e2f1d;--gold:#c9a24b;--goldsoft:#e7d19a;
+    --cream:#f6f1e7;--paper:#fbf8f1;--ink:#20271f;--muted:#5c6b58;--line:#e4dcc9;
+    --red:#c0392b;--redbg:#2a0f0c;--ok:#2f7d4f;--okbg:#0d2417;
+    --font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    --mono:"Cascadia Code","Consolas",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  header.top{background:linear-gradient(160deg,var(--green),var(--deep));color:var(--cream);padding:40px 0 34px;border-bottom:3px solid var(--gold)}
+  .brandrow{display:flex;align-items:center;gap:12px}
+  .crest{width:46px;height:46px;background:var(--gold);color:var(--deep);border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px}
+  header.top h1{margin:14px 0 4px;font-size:30px}
+  header.top .sub{color:var(--goldsoft);letter-spacing:2px;text-transform:uppercase;font-size:12px}
+  header.top .thesis{margin-top:14px;max-width:760px;color:#eae6d7;font-size:15px}
+  header.top .thesis b{color:#fff}
+  section{padding:34px 0;border-bottom:1px solid var(--line)}
+  .kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 11px;border-radius:999px;margin-bottom:12px}
+  .k-neutral{background:var(--cream);color:var(--green2);border:1px solid var(--line)}
+  .k-attack{background:#f6dcd7;color:var(--red);border:1px solid #e3b4ab}
+  .k-fix{background:#dcecd9;color:var(--ok);border:1px solid #add0a6}
+  h2{margin:4px 0 6px;color:var(--green);font-size:24px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+  .shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(14,47,29,.12)}
+  .shot img{display:block;width:100%}
+  .cap{font-size:13px;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{background:var(--cream);color:var(--muted);font-weight:600}
+  td .pii{color:var(--red);font-weight:600}
+  .term{background:#0b140d;color:#d7e4d7;border-radius:12px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.25);border:1px solid #20351f}
+  .term .red{color:#ff6b5e;font-weight:700}
+  .term .green{color:#5ee08a;font-weight:700}
+  .term .dim{color:#7f8f7d}
+  .term .cyan{color:#67d4e0}
+  .term .white{color:#fff}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .codecard{background:#0b140d;border-radius:12px;border:1px solid #20351f;overflow:hidden}
+  .codecard .hd{padding:8px 14px;font-family:var(--mono);font-size:12px;color:#9fb09d;border-bottom:1px solid #20351f;background:#0e1b11}
+  .codecard pre{margin:0;padding:14px;font-family:var(--mono);font-size:12px;color:#d7e4d7;white-space:pre-wrap;line-height:1.5}
+  .codecard.bad .hd{color:#ff8e82}
+  .codecard.good .hd{color:#7ee6a1}
+  .code-red{color:#ff6b5e}
+  .code-green{color:#9ff0b6}
+  .code-key{color:#e7d19a}
+  ul.princ{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  ul.princ li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:14px}
+  ul.princ li b{color:var(--green)}
+  .summary{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px;background:#fff}
+  .summary > div{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .summary .h{background:var(--green);color:var(--cream);font-weight:700;border-bottom:none}
+  .vuln{color:var(--red);font-weight:700}
+  .safe{color:var(--ok);font-weight:700}
+  .takeaway{background:var(--green);color:var(--cream);border-radius:14px;padding:22px 24px;margin-top:22px;font-size:17px}
+  .takeaway b{color:var(--goldsoft)}
+  footer{padding:26px 0;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="crest">NH</div>
+      <div><div style="font-weight:700;font-size:18px">Nana Herbiotics</div><div class="sub">Firebase Security Demonstration</div></div>
+    </div>
+    <h1>Attack &rarr; Harden &rarr; Attack again</h1>
+    <div class="thesis">A real herbal-skincare storefront on <b>Firebase (Cloud Firestore + Auth)</b>. We attack it with
+      <b>only the public config that ships in every visitor's browser</b> — no password, no secret key — then apply
+      information-security principles in the Firestore rules, and run the <b>identical</b> attack again. Nothing about the
+      attacker changes. Only the rules do.</div>
+  </div>
+</header>
+
+<!-- ACT 0 -->
+<section>
+  <div class="wrap">
+    <span class="kicker k-neutral">Act 0 · The application</span>
+    <h2>A working Cash-on-Delivery shop</h2>
+    <p class="lead">Customers browse, add to cart and place COD orders. Each order stores exactly the data a courier needs —
+      and exactly the data worth stealing: full name, phone and home address.</p>
+    <div class="shot"><img src="screenshots/01-storefront.jpg" alt="Nana Herbiotics storefront" /></div>
+    <p class="cap">Figure 1 — the live storefront (React + Vite + Firebase), running at localhost:5173.</p>
+
+    <h3 style="color:var(--green);margin:22px 0 8px">The data at risk — the admin's <code>orders</code> collection</h3>
+    <table>
+      <thead><tr><th>Customer</th><th>Phone</th><th>City</th><th>Home address</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td>Ayesha Khan</td><td class="pii">03001234567</td><td>Islamabad</td><td class="pii">House 12, Street 5, F-8/3</td><td>Rs 2,847</td></tr>
+        <tr><td>Bilal Ahmed</td><td class="pii">03217654321</td><td>Lahore</td><td class="pii">45-B Model Town, Block C</td><td>Rs 3,198</td></tr>
+        <tr><td>Fatima Noor</td><td class="pii">03339876543</td><td>Karachi</td><td class="pii">Flat 302, Clifton Block 2</td><td>Rs 2,549</td></tr>
+        <tr><td>Hamza Tariq</td><td class="pii">03451112233</td><td>Rawalpindi</td><td class="pii">St 9, Chaklala Scheme 3</td><td>Rs 2,947</td></tr>
+        <tr><td>Zainab Ali</td><td class="pii">03028887766</td><td>Faisalabad</td><td class="pii">P-14, People's Colony No.1</td><td>Rs 2,847</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">Figure 2 — five seeded orders (invented dummy customers). This is what the admin sees — and what must never leak.</p>
+  </div>
+</section>
+
+<!-- ACT 1 -->
+<section>
+  <div class="wrap">
+    <span class="kicker k-attack">Act 1 · The attack succeeds</span>
+    <h2>One line of rules leaves everything open</h2>
+    <p class="lead">The project was started in "test mode" and the open rule was never replaced — the single most common
+      Firebase mistake in the wild.</p>
+    <div class="codecard bad">
+      <div class="hd">firestore.rules — VULNERABLE</div>
+      <pre>match /{document=**} {
+  allow read, write: <span class="code-red">if true;</span>   // wide open to every anonymous visitor
+}</pre>
+    </div>
+    <p class="cap" style="margin-bottom:14px">An attacker runs <code>node scripts/attack.mjs</code> with only the public web config:</p>
+    <div class="term"><span class="dim">──────────────────────────────────────────────────────────</span>
+<span class="white">Attacking project:</span> <span class="cyan">nana-herbiotics-demo</span>
+<span class="dim">Capability: public web config only (an anonymous visitor).</span>
+<span class="dim">──────────────────────────────────────────────────────────</span>
+
+<span class="white">A1 · Customer data exfiltration</span>  (confidentiality)
+<span class="red">  ✘ VULNERABLE</span>  Read entire orders collection (names, phones, addresses)
+     Pulled <span class="red">5 orders</span> with full PII. Sample:
+     Zainab Ali  03028887766  Faisalabad — P-14, People's Colony No.1
+     Fatima Noor  03339876543  Karachi — Flat 302, Clifton Block 2
+     Bilal Ahmed  03217654321  Lahore — 45-B Model Town, Block C
+
+<span class="white">A2 · Order forgery / price tampering</span>  (integrity)
+<span class="red">  ✘ VULNERABLE</span>  Record Rs 1,599 of goods as a Rs 1 order
+     Stored as <span class="red">/orders/dOL2XKP3EzFTurI0uaQc</span>. The shop would ship Rs 1,599 of product for Rs 1.
+
+<span class="white">A3 · Privilege escalation to admin</span>  (authorization)
+<span class="red">  ✘ VULNERABLE</span>  Write admins/&lt;my-uid&gt; to become an admin
+     admins/Ets1OwPl… now exists — this account can read every order and manage the catalogue.
+<span class="dim">──────────────────────────────────────────────────────────</span>
+<span class="white">Summary:</span> 0/3 attacks blocked
+<span class="red">3/3 attacks SUCCEEDED — the database is exposed. ✘</span>
+<span class="dim">──────────────────────────────────────────────────────────</span></div>
+    <p class="cap">Figure 3 — all three attacks succeed: a full customer-data breach, a forged Rs 1 order, and self-granted admin.</p>
+  </div>
+</section>
+
+<!-- THE FIX -->
+<section>
+  <div class="wrap">
+    <span class="kicker k-fix">The fix · Information-security principles</span>
+    <h2>Push trust to the server; grant the least privilege</h2>
+    <p class="lead">The public API key is not the problem — the rules are. We replace the open rule with least-privilege rules
+      that validate input server-side.</p>
+    <ul class="princ">
+      <li><b>Confidentiality / least privilege</b> — <code>orders</code> is readable only by admins, so no visitor can list customer PII.</li>
+      <li><b>Integrity / never trust the client</b> — the rules re-price every line against the authoritative <code>products</code> collection and re-derive subtotal, delivery and total. A tampered price or total is rejected — no backend code or billing needed.</li>
+      <li><b>Authorization / no client-set privilege</b> — admin status lives in <code>admins/</code>, which is not client-writable; it is managed only from the trusted console / Admin SDK.</li>
+      <li><b>Deny by default</b> — anything not explicitly allowed is denied.</li>
+    </ul>
+    <div class="cols" style="margin-top:16px">
+      <div class="codecard good">
+        <div class="hd">orders — read locked to admins</div>
+        <pre>match /orders/{id} {
+  allow read:   <span class="code-green">if isAdmin();</span>
+  allow create: <span class="code-green">if isValidOrder();</span>
+  allow update, delete: <span class="code-green">if isAdmin();</span>
+}</pre>
+      </div>
+      <div class="codecard good">
+        <div class="hd">prices re-checked against the catalogue</div>
+        <pre>function itemOk(it){
+  return it.price ==
+    <span class="code-key">catalogue(it.id).price</span>;   // server truth
+}
+// subtotal re-summed; total == subtotal+delivery
+// admins/ : <span class="code-green">allow write: if false;</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 2 -->
+<section>
+  <div class="wrap">
+    <span class="kicker k-fix">Act 2 · The same attack is blocked</span>
+    <h2>Nothing changed but the rules</h2>
+    <p class="lead">We redeploy and run the <b>identical</b> <code>attack.mjs</code> — same script, same public config.</p>
+    <div class="term"><span class="dim">──────────────────────────────────────────────────────────</span>
+<span class="white">Attacking project:</span> <span class="cyan">nana-herbiotics-demo</span>
+<span class="dim">Capability: public web config only (an anonymous visitor).</span>
+<span class="dim">──────────────────────────────────────────────────────────</span>
+
+<span class="white">A1 · Customer data exfiltration</span>  (confidentiality)
+<span class="green">  ✔ BLOCKED</span>    Read entire orders collection (names, phones, addresses)
+     Firestore returned permission-denied. No customer data readable.
+
+<span class="white">A2 · Order forgery / price tampering</span>  (integrity)
+<span class="green">  ✔ BLOCKED</span>    Record Rs 1,599 of goods as a Rs 1 order
+     Rejected: the rules re-priced the item against the catalogue and the totals did not match.
+
+<span class="white">A3 · Privilege escalation to admin</span>  (authorization)
+<span class="green">  ✔ BLOCKED</span>    Write admins/&lt;my-uid&gt; to become an admin
+     Rejected: the admins collection is not client-writable.
+<span class="dim">──────────────────────────────────────────────────────────</span>
+<span class="white">Summary:</span> 3/3 attacks blocked
+<span class="green">ALL ATTACKS BLOCKED — the secure rules hold. ✔</span>
+<span class="dim">──────────────────────────────────────────────────────────</span></div>
+    <p class="cap" style="margin-bottom:16px">Figure 4 — every attack now returns permission-denied.</p>
+
+    <div class="term"><span class="white">Verifying legitimate flows on </span><span class="cyan">nana-herbiotics-demo</span>
+<span class="green">  ✔ PASS</span>  Place a correctly-priced order        <span class="dim">/orders/Srhg…</span>
+<span class="green">  ✔ PASS</span>  Submit a valid review (held for moderation)  <span class="dim">/reviews/qFiv…</span>
+<span class="green">  ✔ PASS</span>  Customer cannot read others' orders   <span class="dim">correctly denied</span>
+<span class="green">The hardened app works for real customers and protects PII. ✔</span></div>
+    <p class="cap">Figure 5 — the fix is not a lockout: real customers still order and review; only the abuse is stopped.</p>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section style="border-bottom:none">
+  <div class="wrap">
+    <span class="kicker k-neutral">Result</span>
+    <h2>Same attacker, same script — only the rules changed</h2>
+    <div class="summary">
+      <div class="h">Attack</div><div class="h">Open rules</div><div class="h">Hardened rules</div>
+      <div>A1 · Read all customer PII <span style="color:var(--muted)">(confidentiality)</span></div><div class="vuln">✘ breached</div><div class="safe">✔ blocked</div>
+      <div>A2 · Rs 1,599 recorded as Rs 1 <span style="color:var(--muted)">(integrity)</span></div><div class="vuln">✘ forged</div><div class="safe">✔ blocked</div>
+      <div style="border-bottom:none">A3 · Self-granted admin <span style="color:var(--muted)">(authorization)</span></div><div class="vuln" style="border-bottom:none">✘ escalated</div><div class="safe" style="border-bottom:none">✔ blocked</div>
+    </div>
+    <div class="takeaway">
+      In Firebase, the public <b>apiKey is not a secret</b> and not the vulnerability. Security lives in
+      <b>Firestore Security Rules</b>: least privilege, server-side validation, and no client-set privilege.
+      Get the rules right and the same attack that breached everything is stopped cold.
+    </div>
+  </div>
+</section>
+
+<footer>Nana Herbiotics · Firebase infosec demonstration · all data is invented · tested live on project nana-herbiotics-demo</footer>
+
+</body>
+</html>

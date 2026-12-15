@@ -165,6 +165,9 @@ security/
   rules-vulnerable.rules the open "test mode" rules (Act 1)
   rules-secure.rules     hardened least-privilege rules (Act 2)
   REPORT.md              full written security review
+  demo-evidence.html     presentation-ready evidence board (open in a browser,
+                         or project full-screen) — the whole attack->fix->attack story
+  screenshots/           PNGs of each stage, captured from the live demo
 scripts/
   seed.mjs               seed catalogue + dummy orders/reviews
   attack.mjs             the three attacks (public config only)
