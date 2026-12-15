@@ -8,3 +8,5 @@ firebase-debug.log
 firestore-debug.log
 # Never commit a service account key
 serviceAccount*.json
+
+users.json
