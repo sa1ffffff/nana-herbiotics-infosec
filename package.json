@@ -1,0 +1,33 @@
+{
+  "name": "nana-herbiotics-infosec",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nana Herbiotics storefront (Firebase) — an infosec demo of insecure Firestore rules and their remediation.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "seed": "node scripts/seed.mjs",
+    "attack": "node scripts/attack.mjs",
+    "verify": "node scripts/verify.mjs",
+    "rules:vuln": "node scripts/use-rules.mjs vulnerable",
+    "rules:secure": "node scripts/use-rules.mjs secure",
+    "deploy:rules": "firebase deploy --only firestore:rules"
+  },
+  "dependencies": {
+    "firebase": "^11.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}
